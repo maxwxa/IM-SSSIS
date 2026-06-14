@@ -11,8 +11,7 @@ from student_dashboard import StudentDashboard
 class App(ctk.CTk):
     def __init__(self):
         super().__init__()
-        self.title("S.S.S.I.S - Smart School Supply Inventory System")
-    
+        self.title("S.S.S.I.S - Smart School Supply Inventory System") 
         self.withdraw()
         ctk.set_appearance_mode("light")
         ctk.set_default_color_theme("blue")

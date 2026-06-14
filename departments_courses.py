@@ -1,5 +1,3 @@
-# Department and Course mapping for the SSSIS system
-
 DEPARTMENTS_AND_COURSES = {
     "College of Arts & Sciences": [
         "ABCom - Bachelor of Arts in Communication (Masscom)",

@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 import webbrowser
 import customtkinter as ctk
-from PIL import Image, ImageTk, ImageOps
+from PIL import Image, ImageTk, ImageOps 
 from datetime import datetime
 import io
 import os
@@ -14,9 +14,7 @@ class StudentDashboard(ctk.CTkFrame):
         self.student_data = None
         self.selected_photo = None
         self.is_initialized = False
-        
         self.loading_overlay = ctk.CTkFrame(self, fg_color="#f8fafc")
-        
         loading_card = ctk.CTkFrame(self.loading_overlay, fg_color="white", corner_radius=15, 
                                     border_width=1, border_color="#e5e7eb")
         loading_card.place(relx=0.5, rely=0.5, anchor="center")

@@ -106,7 +106,6 @@ class RegisterView(ctk.CTkFrame):
         self.combo_course.set("Select Course")
 
     def attempt_register(self):
-        # Get all inputs
         username = self.entry_username.get().strip()
         email = self.entry_email.get().strip()
         password = self.entry_password.get().strip()

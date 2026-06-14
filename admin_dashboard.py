@@ -1133,7 +1133,6 @@ class AdminDashboard(ctk.CTkFrame):
         if item_data:
             ctk.CTkLabel(stock_frame, text=f"Total General Stock: {item_data['quantity']}", font=("Arial", 12, "bold")).pack(anchor="w", padx=15)
         
-        # Sizes stock
         size_stocks = self.controller.db.fetch_size_stock(req['item_id'])
         if size_stocks:
             ctk.CTkLabel(stock_frame, text="Stock by Size:", font=("Arial", 12, "underline")).pack(anchor="w", padx=15, pady=(5,0))

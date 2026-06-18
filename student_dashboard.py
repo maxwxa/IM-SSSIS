@@ -45,14 +45,16 @@ class StudentDashboard(ctk.CTkFrame):
                                         command=self.controller.logout_user)
         self.btn_logout.pack(side="right", padx=10)
 
-        self.btn_help = ctk.CTkButton(header_content, text="❓ FAQ", width=80, height=40,
-                                        fg_color="#3b82f6", hover_color="#2563eb",
-                                        font=("Segoe UI", 11, "bold"),
-                                        command=lambda: webbrowser.open("https://your-faq-website.com"))
-        self.btn_help.pack(side="right", padx=10)
+        self.btn_faq = ctk.CTkButton(header_content, text="❔ FAQ", width=80, height=40,
+                                     fg_color="#3b82f6", hover_color="#2563eb",
+                                     font=("Segoe UI", 12, "bold"),
+                                     command=self.show_faq_modal)
+        self.btn_faq.pack(side="right", padx=10)
         
         self.tabview = ctk.CTkTabview(self)
-        self.tabview.pack(fill="both", expand=True, padx=0, pady=0)
+        self.tabview.pack(fill="both", expand=True, padx=20, pady=10)
+
+        self.tabview._segmented_button.configure(font=("Segoe UI", 18, "bold"))
         
         self.tab_home = self.tabview.add("📊 Dashboard")
         self.tab_supplies = self.tabview.add("📦 Supplies")
@@ -100,7 +102,6 @@ class StudentDashboard(ctk.CTkFrame):
     def initialize_if_needed(self):
         """Called when frame is shown to initialize student data."""
         if not self.is_initialized:
-            # Show loading overlay
             self.loading_overlay.place(relx=0, rely=0, relwidth=1, relheight=1)
             self.loading_overlay.tkraise()
             
@@ -219,7 +220,7 @@ class StudentDashboard(ctk.CTkFrame):
         ctk.CTkButton(notif_header, text="🔄 Refresh", width=75, height=28, font=("Segoe UI", 11, "bold"), command=self.refresh_dashboard).pack(side="right")
         
         self.notif_feed = ctk.CTkScrollableFrame(notif_frame, fg_color="transparent")
-        self.notif_feed.pack(fill="both", expand=True, padx=15, pady=(0, 15))
+        self.notif_feed.pack(fill="both", expand=True, padx=30, pady=(0, 15))
 
         req_frame = ctk.CTkFrame(content_frame, fg_color="white", corner_radius=12, border_width=1, border_color="#e5e7eb")
         req_frame.grid(row=1, column=0, pady=(10, 0), sticky="nsew")
@@ -251,7 +252,6 @@ class StudentDashboard(ctk.CTkFrame):
 
     def refresh_dashboard(self):
         """Refresh notifications feed, supply requests table, and top summary cards."""
-        # Clean up old requests and old notification cards
         for item in self.req_tree.get_children(): 
             self.req_tree.delete(item)
             
@@ -334,12 +334,11 @@ class StudentDashboard(ctk.CTkFrame):
         header_frame = ctk.CTkFrame(self.tab_supplies, fg_color="transparent")
         header_frame.pack(fill="x", padx=20, pady=(20, 15))
         
-        ctk.CTkLabel(header_frame, text="📦 Available Supplies", 
+        ctk.CTkLabel(header_frame, text="📦 Supplies", 
                      font=("Segoe UI", 22, "bold"), text_color="#1e40af").pack(anchor="w")
         ctk.CTkLabel(header_frame, text="Browse and request items from our inventory", 
                      font=("Segoe UI", 12), text_color="#6b7280").pack(anchor="w", pady=(2, 0))
         
-        # Filter section with enhanced styling
         filter_frame = ctk.CTkFrame(self.tab_supplies, fg_color="#f8f9fa", corner_radius=10)
         filter_frame.pack(fill="x", padx=20, pady=(0, 20))
         
@@ -364,7 +363,7 @@ class StudentDashboard(ctk.CTkFrame):
         self.gallery_frame = ctk.CTkScrollableFrame(self.tab_supplies, fg_color="transparent")
         self.gallery_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
         
-        self.gallery_frame.grid_columnconfigure((0, 1, 2, 3), weight=1)
+        self.gallery_frame.grid_columnconfigure((0, 1, 2), weight=1)
         
         self.refresh_supplies()
     
@@ -372,7 +371,7 @@ class StudentDashboard(ctk.CTkFrame):
         """Build history tab with distribution records, search, and filtering."""
         header_frame = ctk.CTkFrame(self.tab_history, fg_color="transparent")
         header_frame.pack(fill="x", padx=20, pady=(20, 15))
-        ctk.CTkLabel(header_frame, text="📜 Distribution History", font=("Segoe UI", 22, "bold"), text_color="#1e40af").pack(anchor="w")
+        ctk.CTkLabel(header_frame, text="📜 History", font=("Segoe UI", 22, "bold"), text_color="#1e40af").pack(anchor="w")
 
         search_frame = ctk.CTkFrame(self.tab_history, fg_color="#f8f9fa", corner_radius=10)
         search_frame.pack(fill="x", padx=20, pady=(0, 15))
@@ -781,14 +780,27 @@ class StudentDashboard(ctk.CTkFrame):
             if is_apparel and not size:
                 return messagebox.showwarning("⚠️ Warning", "Please select a size.")
 
-            # DUPLICATE CHECK MOVED HERE! Now it checks the specific SIZE you selected.
             existing_reqs = self.controller.db.fetch_supply_requests(self.student_data['student_id'])
             for req in existing_reqs:
                 if req.get('item_id') == item['item_id'] and req.get('size_requested') == size and req['status'] in ['Pending', 'Waiting Stock', 'Approved']:
                     return messagebox.showwarning("⚠️ Active Request", f"You already have an active request for {item['name']} (Size: {size or 'N/A'}). Please wait for it to complete.")
 
+            size_text = f" (Size: {size})" if size else ""
+            confirm = messagebox.askyesno(
+                "❓ Confirm Request", 
+                f"Are you sure you want to request {qty}x {item['name']}{size_text}?"
+            )
+            
+            if not confirm:
+                return 
+
             if self.controller.db.create_supply_request(self.student_data['student_id'], item['item_id'], qty, size, notes):
-                # The messagebox success/warning is now handled automatically by the notification system!
+            
+                messagebox.showinfo(
+                    "✅ Success", 
+                    f"Your request for {item['name']} has been submitted successfully!\nThe Admin has been notified."
+                )
+                
                 request_win.destroy()
                 self.refresh_dashboard()
             else:
@@ -865,3 +877,66 @@ class StudentDashboard(ctk.CTkFrame):
         
         ctk.CTkButton(btn_frame, text="✓ Save New Password", fg_color="#10b981", hover_color="#059669", height=48,
                      font=("Segoe UI", 12, "bold"), command=save_password).pack(fill="x")
+        
+    def show_faq_modal(self):
+        """Displays a scrollable modal with frequently asked questions."""
+        faq_window = ctk.CTkToplevel(self)
+        faq_window.title("Frequently Asked Questions")
+        faq_window.geometry("600x650")
+        faq_window.grab_set()  # Forces focus on this window
+        faq_window.attributes('-topmost', True)
+        faq_window.configure(fg_color="#f8fafc")
+
+        # Header
+        header_frame = ctk.CTkFrame(faq_window, fg_color="#1e40af", corner_radius=0, height=60)
+        header_frame.pack(fill="x", side="top")
+        header_frame.pack_propagate(False)
+        ctk.CTkLabel(header_frame, text="❔ Help & FAQ", font=("Segoe UI", 20, "bold"), text_color="white").pack(pady=15, padx=20, anchor="w")
+
+        # Scrollable Content Area
+        scroll_frame = ctk.CTkScrollableFrame(faq_window, fg_color="transparent")
+        scroll_frame.pack(fill="both", expand=True, padx=20, pady=20)
+
+        # The FAQ Data
+        faqs = [
+            ("1. How do I request an item?", 
+             "Navigate to the 'Browse Supplies' tab, find your desired item, and click 'Request'. If you are requesting apparel, be sure to select your size. Once submitted, the admin will be notified."),
+            
+            ("2. How do I claim my approved request?", 
+             "Once your request status changes to 'Approved', proceed to the School Supply Room. You must bring: your Student ID, a printed copy of your receipt, and your Account Ledger from the SMS."),
+            
+            ("3. Can I request an out-of-stock item?", 
+             "Yes, but your request will be marked as 'Waiting Stock'. You will need to wait until the inventory is replenished. The admin will notify you and approve your request once the item is available."),
+            
+            ("4. Where can I view my claimed items?", 
+             "Go to the 'History' tab to view all of your completed transactions and past distributions from the Supply Room."),
+            
+            ("5. Can I go to the Supply Room if my request is 'Pending'?", 
+             "Please do not go to the Supply Room while your request is pending. The admin needs this time to properly prepare and check the condition of your requested items. Please wait until your status changes to 'Approved'."),
+            
+            ("6. What should I do if my request is 'Waiting Stock'?", 
+             "For accessories (like ID laces or exam booklets), please wait for a notification that they are back in stock. For apparel, you may visit the Supply Room to check if a different, available size might fit you instead."),
+            
+            ("7. Can someone else claim my requested item for me?", 
+             "Yes. Your representative must bring an Authorization Letter (signed by you), along with your printed receipt and your SMS Account Ledger."),
+            
+            ("8. What if my request has been pending for a long time?", 
+             "If your request remains 'Pending' for more than one week, you may visit the Supply Room to follow up in person. Please bring your required documents (ID, receipt, and ledger) when you go.")
+        ]
+
+        # Dynamically generate the FAQ UI
+        for question, answer in faqs:
+            card = ctk.CTkFrame(scroll_frame, fg_color="white", corner_radius=10, border_width=1, border_color="#e5e7eb")
+            card.pack(fill="x", pady=(0, 15))
+            
+            # Question (Bold, Blue)
+            ctk.CTkLabel(card, text=question, font=("Segoe UI", 14, "bold"), text_color="#1e40af", 
+                         wraplength=500, justify="left").pack(anchor="w", padx=15, pady=(10, 5))
+            
+            # Answer (Regular, Gray)
+            ctk.CTkLabel(card, text=answer, font=("Segoe UI", 13), text_color="#4b5563", 
+                         wraplength=500, justify="left").pack(anchor="w", padx=15, pady=(0, 12))
+
+        # Close Button at the bottom
+        ctk.CTkButton(faq_window, text="Close", fg_color="#64748b", hover_color="#475569", 
+                      height=40, font=("Segoe UI", 13, "bold"), command=faq_window.destroy).pack(pady=(0, 20))    

@@ -352,16 +352,13 @@ class DatabaseManager:
             
         try:
             cursor = self.connection.cursor()
-            # Check if photo exists
             cursor.execute("SELECT photo_id FROM ITEM_PHOTO WHERE item_id = %s", (item_id,))
             existing = cursor.fetchone()
             
             if existing:
-                # Update existing photo
                 query = "UPDATE ITEM_PHOTO SET url = %s, caption = %s WHERE item_id = %s"
                 cursor.execute(query, (photo_url, caption, item_id))
             else:
-                # Insert new photo
                 query = "INSERT INTO ITEM_PHOTO (item_id, url, caption) VALUES (%s, %s, %s)"
                 cursor.execute(query, (item_id, photo_url, caption))
             

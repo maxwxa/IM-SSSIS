@@ -8,97 +8,73 @@ class RegisterView(ctk.CTkFrame):
         super().__init__(parent, fg_color="#f8fafc")
         self.controller = controller
         
-        self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(0, weight=1)
+        self.main_container = ctk.CTkFrame(self, fg_color="white", corner_radius=20, border_width=1, border_color="#e5e7eb")
+        self.main_container.pack(expand=True, padx=20, pady=20)
         
-        self.scroll_canvas = ctk.CTkScrollableFrame(self, fg_color="white", width=660, corner_radius=20,
-                                                   border_width=1, border_color="#e5e7eb")
-        self.scroll_canvas.grid(row=0, column=0, padx=20, pady=20, sticky="nsew")
-        self.scroll_canvas.grid_columnconfigure(0, weight=1)
-        
-        self.title_label = ctk.CTkLabel(self.scroll_canvas, text="📝 Create Your Account", 
+        self.title_label = ctk.CTkLabel(self.main_container, text="📝 Create Your Account", 
                                        font=("Segoe UI", 28, "bold"), text_color="#1e40af")
-        self.title_label.grid(row=0, column=0, pady=(25, 5))
+        self.title_label.pack(pady=(25, 5))
         
-        self.subtitle_label = ctk.CTkLabel(self.scroll_canvas, text="Enter your details to register as a student", 
+        self.subtitle_label = ctk.CTkLabel(self.main_container, text="Enter your details to register as a student", 
                                           font=("Segoe UI", 13), text_color="#6b7280")
-        self.subtitle_label.grid(row=1, column=0, pady=(0, 20))
+        self.subtitle_label.pack(pady=(0, 20))
         
-        form_frame = ctk.CTkFrame(self.scroll_canvas, fg_color="transparent")
-        form_frame.grid(row=2, column=0, padx=35, sticky="ew")
-        form_frame.grid_columnconfigure((0, 1), weight=1)
+        form_frame = ctk.CTkFrame(self.main_container, fg_color="transparent")
+        form_frame.pack(fill="x", padx=30)
+        form_frame.grid_columnconfigure((0, 1, 2), weight=1)
         
-        label_font = ("Segoe UI", 12, "bold")
-        entry_font = ("Segoe UI", 12)
-        half_width = 270
-        full_width = 560
-
-        ctk.CTkLabel(form_frame, text="🔐 Account Information", font=("Segoe UI", 15, "bold"), text_color="#1e40af").grid(row=0, column=0, columnspan=2, sticky="w", pady=(10, 5))
-        ctk.CTkFrame(form_frame, fg_color="#e5e7eb", height=1).grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 15))
+        ctk.CTkLabel(form_frame, text="🔐 Account & Contact", font=("Segoe UI", 15, "bold"), text_color="#1e40af").grid(row=0, column=0, columnspan=3, sticky="w", padx=10, pady=(5, 0))
         
-        ctk.CTkLabel(form_frame, text="👤 Username", font=label_font, text_color="#1f2937").grid(row=2, column=0, sticky="w", pady=(0, 2))
-        self.entry_username = ctk.CTkEntry(form_frame, placeholder_text="Enter username", width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_username.grid(row=3, column=0, sticky="w", pady=(0, 12), padx=(0, 10))
-
-        ctk.CTkLabel(form_frame, text="📧 Email Address", font=label_font, text_color="#1f2937").grid(row=2, column=1, sticky="w", pady=(0, 2))
-        self.entry_email = ctk.CTkEntry(form_frame, placeholder_text="Enter email", width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_email.grid(row=3, column=1, sticky="w", pady=(0, 12))
-
-        ctk.CTkLabel(form_frame, text="🔑 Password", font=label_font, text_color="#1f2937").grid(row=4, column=0, sticky="w", pady=(0, 2))
-        self.entry_password = ctk.CTkEntry(form_frame, placeholder_text="Create password", show="*", width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_password.grid(row=5, column=0, sticky="w", pady=(0, 12), padx=(0, 10))
-
-        ctk.CTkLabel(form_frame, text="✓ Confirm Password", font=label_font, text_color="#1f2937").grid(row=4, column=1, sticky="w", pady=(0, 2))
-        self.entry_confirm_password = ctk.CTkEntry(form_frame, placeholder_text="Confirm password", show="*", width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_confirm_password.grid(row=5, column=1, sticky="w", pady=(0, 12))
-
-        ctk.CTkLabel(form_frame, text="📱 Contact Number", font=label_font, text_color="#1f2937").grid(row=6, column=0, columnspan=2, sticky="w", pady=(0, 2))
-        self.entry_contact = ctk.CTkEntry(form_frame, placeholder_text="Enter contact number", width=full_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_contact.grid(row=7, column=0, columnspan=2, sticky="w", pady=(0, 20))
-
-       
-        ctk.CTkLabel(form_frame, text="👤 Personal Information", font=("Segoe UI", 15, "bold"), text_color="#1e40af").grid(row=8, column=0, columnspan=2, sticky="w", pady=(15, 5))
-        ctk.CTkFrame(form_frame, fg_color="#e5e7eb", height=1).grid(row=9, column=0, columnspan=2, sticky="ew", pady=(0, 15))
-
-        ctk.CTkLabel(form_frame, text="📛 First Name", font=label_font, text_color="#1f2937").grid(row=10, column=0, sticky="w", pady=(0, 2))
-        self.entry_firstname = ctk.CTkEntry(form_frame, placeholder_text="Enter first name", width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_firstname.grid(row=11, column=0, sticky="w", pady=(0, 12), padx=(0, 10))
-
-        ctk.CTkLabel(form_frame, text="📛 Last Name", font=label_font, text_color="#1f2937").grid(row=10, column=1, sticky="w", pady=(0, 2))
-        self.entry_lastname = ctk.CTkEntry(form_frame, placeholder_text="Enter last name", width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_lastname.grid(row=11, column=1, sticky="w", pady=(0, 12))
-
-        ctk.CTkLabel(form_frame, text="🆔 Student Number", font=label_font, text_color="#1f2937").grid(row=12, column=0, sticky="w", pady=(0, 2))
-        self.entry_student_num = ctk.CTkEntry(form_frame, placeholder_text="Enter student number", width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.entry_student_num.grid(row=13, column=0, sticky="w", pady=(0, 12), padx=(0, 10))
-
-        ctk.CTkLabel(form_frame, text="⚧ Gender", font=label_font, text_color="#1f2937").grid(row=12, column=1, sticky="w", pady=(0, 2))
-        self.combo_gender = ctk.CTkComboBox(form_frame, values=["Male", "Female", "Other", "Prefer not to say"], width=half_width, height=38, corner_radius=8, font=entry_font)
-        self.combo_gender.grid(row=13, column=1, sticky="w", pady=(0, 20))
+        self.entry_username = self.create_field(form_frame, "👤 Username", 1, 0, placeholder_text="Enter username")
+        self.entry_email = self.create_field(form_frame, "📧 Email Address", 1, 1, placeholder_text="Enter email")
+        self.entry_contact = self.create_field(form_frame, "📱 Contact Number", 1, 2, placeholder_text="Enter contact number")
+        
+        self.entry_password = self.create_field(form_frame, "🔑 Password", 2, 0, placeholder_text="Create password", show="*")
+        self.entry_confirm_password = self.create_field(form_frame, "✓ Confirm Password", 2, 1, placeholder_text="Confirm password", show="*")
+        self.combo_gender = self.create_field(form_frame, "⚧ Gender", 2, 2, widget_type="combo", values=["Male", "Female", "Other", "Prefer not to say"])
         self.combo_gender.set("Select Gender")
-
-        ctk.CTkLabel(form_frame, text="🎓 Academic Information", font=("Segoe UI", 15, "bold"), text_color="#1e40af").grid(row=14, column=0, columnspan=2, sticky="w", pady=(15, 5))
-        ctk.CTkFrame(form_frame, fg_color="#e5e7eb", height=1).grid(row=15, column=0, columnspan=2, sticky="ew", pady=(0, 15))
-
-        ctk.CTkLabel(form_frame, text="🏫 Department", font=label_font, text_color="#1f2937").grid(row=16, column=0, columnspan=2, sticky="w", pady=(0, 2))
-        self.combo_department = ctk.CTkComboBox(form_frame, values=get_departments(), command=self.update_courses, width=full_width, height=38, corner_radius=8, font=entry_font)
-        self.combo_department.grid(row=17, column=0, columnspan=2, sticky="w", pady=(0, 12))
+        
+        ctk.CTkLabel(form_frame, text="🎓 Personal & Academic Info", font=("Segoe UI", 15, "bold"), text_color="#1e40af").grid(row=3, column=0, columnspan=3, sticky="w", padx=10, pady=(15, 0))
+        
+        self.entry_firstname = self.create_field(form_frame, "📛 First Name", 4, 0, placeholder_text="Enter first name")
+        self.entry_lastname = self.create_field(form_frame, "📛 Last Name", 4, 1, placeholder_text="Enter last name")
+        self.entry_student_num = self.create_field(form_frame, "🆔 Student Number", 4, 2, placeholder_text="Enter student number")
+        
+        self.combo_department = self.create_field(form_frame, "🏫 Department", 5, 0, colspan=1, widget_type="combo", values=get_departments(), command=self.update_courses)
         self.combo_department.set("Select Department")
-
-        ctk.CTkLabel(form_frame, text="📚 Course", font=label_font, text_color="#1f2937").grid(row=18, column=0, columnspan=2, sticky="w", pady=(0, 2))
-        self.combo_course = ctk.CTkComboBox(form_frame, values=[], width=full_width, height=38, corner_radius=8, font=entry_font)
-        self.combo_course.grid(row=19, column=0, columnspan=2, sticky="w", pady=(0, 30))
+        
+        self.combo_course = self.create_field(form_frame, "📚 Course", 5, 1, colspan=2, widget_type="combo", values=[])
         self.combo_course.set("Select Course")
 
-        button_frame = ctk.CTkFrame(form_frame, fg_color="transparent")
-        button_frame.grid(row=20, column=0, columnspan=2, sticky="ew", pady=(0, 20))
+        button_frame = ctk.CTkFrame(self.main_container, fg_color="transparent")
+        button_frame.pack(fill="x", padx=40, pady=(25, 30))
         button_frame.grid_columnconfigure((0, 1), weight=1)
         
-        self.login_btn = ctk.CTkButton(button_frame, text="← Back to Login", height=45, corner_radius=8, font=("Segoe UI", 14, "bold"), fg_color="transparent", border_width=2, border_color="#1e40af", text_color="#1e40af", hover_color="#f0f4ff", command=lambda: self.controller.show_frame("LoginView"))
+        self.login_btn = ctk.CTkButton(button_frame, text="← Back to Login", height=45, corner_radius=8, 
+                                       font=("Segoe UI", 14, "bold"), fg_color="transparent", border_width=2, 
+                                       border_color="#1e40af", text_color="#1e40af", hover_color="#f0f4ff", 
+                                       command=lambda: self.controller.show_frame("LoginView"))
         self.login_btn.grid(row=0, column=0, padx=(0, 10), sticky="ew")
 
-        self.register_btn = ctk.CTkButton(button_frame, text="✓ Register Now", height=45, corner_radius=8, font=("Segoe UI", 14, "bold"), fg_color="#22c55e", hover_color="#16a34a", command=self.attempt_register)
+        self.register_btn = ctk.CTkButton(button_frame, text="✓ Register Now", height=45, corner_radius=8, 
+                                          font=("Segoe UI", 14, "bold"), fg_color="#22c55e", hover_color="#16a34a", 
+                                          command=self.attempt_register)
         self.register_btn.grid(row=0, column=1, padx=(10, 0), sticky="ew")
+
+    def create_field(self, parent, label_text, row, col, colspan=1, widget_type="entry", **kwargs):
+        """Helper method to compactly stack labels right on top of their inputs."""
+        frame = ctk.CTkFrame(parent, fg_color="transparent")
+        frame.grid(row=row, column=col, columnspan=colspan, padx=8, pady=5, sticky="ew")
+        
+        ctk.CTkLabel(frame, text=label_text, font=("Segoe UI", 12, "bold"), text_color="#1f2937").pack(anchor="w", pady=(0, 2))
+        
+        if widget_type == "entry":
+            widget = ctk.CTkEntry(frame, height=35, font=("Segoe UI", 12), **kwargs)
+        elif widget_type == "combo":
+            widget = ctk.CTkComboBox(frame, height=35, font=("Segoe UI", 12), **kwargs)
+            
+        widget.pack(fill="x")
+        return widget
 
     def update_courses(self, department):
         courses = get_courses_by_department(department)

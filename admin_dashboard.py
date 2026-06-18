@@ -1,7 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog
 import customtkinter as ctk
-from PIL import Image, ImageTk
 from PIL import Image, ImageTk, ImageOps
 import os
 from departments_courses import get_departments, get_courses_by_department
@@ -32,14 +31,22 @@ class AdminDashboard(ctk.CTkFrame):
         self.loading_progress.set(0)
 
         self.setup_treeview_style()
-        
-        self.header_frame = ctk.CTkFrame(self, height=75, fg_color="#1e40af", corner_radius=0)
+        self.header_frame = ctk.CTkFrame(self, fg_color="#1e40af", corner_radius=0)
         self.header_frame.pack(fill="x", side="top")
         
         header_content = ctk.CTkFrame(self.header_frame, fg_color="transparent")
         header_content.pack(fill="both", expand=True, padx=25, pady=15)
         
-        self.title_label = ctk.CTkLabel(header_content, text="📦 S.S.S.I.S - Admin Dashboard", 
+        try:
+            logo_img_data = Image.open("assets/SSSIS_Logo.png")
+            self.header_logo = ctk.CTkImage(light_image=logo_img_data, dark_image=logo_img_data, size=(45, 45))
+        except Exception as e:
+            print(f"Error loading header logo: {e}")
+            self.header_logo = None
+
+
+        self.title_label = ctk.CTkLabel(header_content, text="Admin Dashboard", 
+                                        image=self.header_logo, compound="left", padx=10,
                                         font=("Segoe UI", 28, "bold"), text_color="white")
         self.title_label.pack(side="left", anchor="w")
         
@@ -51,6 +58,8 @@ class AdminDashboard(ctk.CTkFrame):
         
         self.tabview = ctk.CTkTabview(self)
         self.tabview.pack(fill="both", expand=True, padx=0, pady=0)
+
+        self.tabview._segmented_button.configure(font=("Segoe UI", 18, "bold"))
         
         self.tab_supplies = self.tabview.add("📦 Inventory Management")
         self.tab_requests = self.tabview.add("📋 Supply Requests")
@@ -1255,6 +1264,8 @@ class AdminDashboard(ctk.CTkFrame):
         self.dist_tabs.pack(fill="x", padx=20, pady=(10, 0))
         self.dist_tabs.add("History")
         self.dist_tabs.add("Archives")
+
+        self.dist_tabs._segmented_button.configure(font=("Segoe UI", 15, "bold"))
         
         self.current_dist_tab = "History"
         
@@ -1454,13 +1465,15 @@ class AdminDashboard(ctk.CTkFrame):
     def load_distributions(self):
         """Loads all distribution records."""
         self.filter_distributions()
-
+    
     def build_accounts_tab(self):
         """Builds the accounts tab with two sub-tabs: Accounts and Student Information"""
         self.accounts_tabview = ctk.CTkTabview(self.tab_accounts)
         self.accounts_tabview.pack(fill="both", expand=True, padx=10, pady=10)
-        self.tab_accounts_list = self.accounts_tabview.add("Accounts")
-        self.tab_student_info = self.accounts_tabview.add("Student Information")
+        self.accounts_tabview._segmented_button.configure(font=("Segoe UI", 16, "bold"))
+        
+        self.tab_accounts_list = self.accounts_tabview.add("   Accounts   ")
+        self.tab_student_info = self.accounts_tabview.add("   Student Information   ")
         
         self.build_accounts_list_tab()
         self.build_student_info_tab()
@@ -1469,6 +1482,7 @@ class AdminDashboard(ctk.CTkFrame):
         """Builds the accounts list view tab"""
         search_frame = ctk.CTkFrame(self.tab_accounts_list, height=60)
         search_frame.pack(fill="x", padx=20, pady=10)
+        self.dist_tabs._segmented_button.configure(font=("Segoe UI", 15, "bold"))
         
         ctk.CTkLabel(search_frame, text="Search:", font=("Arial", 12)).pack(side="left", padx=(15, 5))
         self.account_search_var = tk.StringVar()
@@ -1536,6 +1550,7 @@ class AdminDashboard(ctk.CTkFrame):
         """Builds the student information view and edit tab"""
         search_frame = ctk.CTkFrame(self.tab_student_info, height=60)
         search_frame.pack(fill="x", padx=20, pady=10)
+        self.dist_tabs._segmented_button.configure(font=("Segoe UI", 15, "bold"))
         
         ctk.CTkLabel(search_frame, text="Search Student:", font=("Arial", 12)).pack(side="left", padx=(15, 5))
         self.student_search_var = tk.StringVar()
@@ -1808,14 +1823,15 @@ class AdminDashboard(ctk.CTkFrame):
         """Creates a pop-up modal to add a new user account."""
         modal = ctk.CTkToplevel(self)
         modal.title("Add New Account")
-        modal.geometry("600x850")
+        modal.geometry("600x400")
         modal.grab_set()
         modal.attributes('-topmost', True)
         
-        scrollable_frame = ctk.CTkScrollableFrame(modal, fg_color="transparent")
-        scrollable_frame.pack(fill="both", expand=True, padx=20, pady=20)
+        # Changed CTkScrollableFrame to a standard CTkFrame
+        main_frame = ctk.CTkFrame(modal, fg_color="transparent")
+        main_frame.pack(fill="both", expand=True, padx=20, pady=20)
         
-        ctk.CTkLabel(scrollable_frame, text="New User Account", font=("Arial", 20, "bold")).pack(pady=(10, 20))
+        ctk.CTkLabel(main_frame, text="New User Account", font=("Arial", 20, "bold")).pack(pady=(10, 20))
         
         def create_entry(parent, label_text):
             frame = ctk.CTkFrame(parent, fg_color="transparent")
@@ -1825,19 +1841,19 @@ class AdminDashboard(ctk.CTkFrame):
             entry.pack(side="left", fill="x", expand=True)
             return entry
         
-        ent_username = create_entry(scrollable_frame, "Username:")
-        ent_password = create_entry(scrollable_frame, "Password:")
-        ent_email = create_entry(scrollable_frame, "Email:")
-        ent_phone = create_entry(scrollable_frame, "Phone:")
+        ent_username = create_entry(main_frame, "Username:")
+        ent_password = create_entry(main_frame, "Password:")
+        ent_email = create_entry(main_frame, "Email:")
+        ent_phone = create_entry(main_frame, "Phone:")
         
-        frame_role = ctk.CTkFrame(scrollable_frame, fg_color="transparent")
+        frame_role = ctk.CTkFrame(main_frame, fg_color="transparent")
         frame_role.pack(fill="x", padx=30, pady=5)
         ctk.CTkLabel(frame_role, text="Role:", width=140, anchor="w").pack(side="left")
         role_var = tk.StringVar(value="admin")
         combo_role = ctk.CTkComboBox(frame_role, variable=role_var, values=["admin", "student"], state="readonly")
         combo_role.pack(side="left", fill="x", expand=True)
         
-        student_frame = ctk.CTkFrame(scrollable_frame, fg_color="transparent")
+        student_frame = ctk.CTkFrame(main_frame, fg_color="transparent")
         
         ctk.CTkLabel(student_frame, text="Student Information", font=("Arial", 16, "bold"), text_color="#3b82f6").pack(pady=(20, 10))
         ent_fname = create_entry(student_frame, "First Name:")
@@ -1915,7 +1931,7 @@ class AdminDashboard(ctk.CTkFrame):
             self.load_accounts()
             self.load_student_info()
         
-        ctk.CTkButton(scrollable_frame, text="Create Account", fg_color="#22c55e", hover_color="#16a34a", 
+        ctk.CTkButton(main_frame, text="Create Account", fg_color="#22c55e", hover_color="#16a34a", 
                       font=("Arial", 14, "bold"), height=45, command=save_account).pack(pady=40, padx=30, fill="x")
 
     def open_change_password_window(self):

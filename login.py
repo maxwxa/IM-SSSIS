@@ -22,7 +22,7 @@ class LoginView(ctk.CTkFrame):
         try:
             logo_img = ctk.CTkImage(light_image=Image.open("assets/SSSIS_Logo.png"),
                                     dark_image=Image.open("assets/SSSIS_Logo.png"),
-                                    size=(250, 250))
+                                    size=(400, 400))
             self.icon_label = ctk.CTkLabel(self.left_panel, image=logo_img, text="")
         except Exception as e:
             print(f"Error loading logo in LoginView: {e}")
@@ -99,10 +99,8 @@ class LoginView(ctk.CTkFrame):
                                          font=("Segoe UI", 15, "bold"),
                                          fg_color="#1e40af", hover_color="#1e3a8a",
                                          command=self.attempt_login)
-        self.login_button.grid(row=7, column=0, pady=(0, 20), padx=40)
-        
-        divider = ctk.CTkFrame(self.login_card, fg_color="#e5e7eb", height=1)
-        divider.grid(row=8, column=0, sticky="ew", padx=40, pady=15)
+        self.login_button.grid(row=7, column=0, pady=(0, 20), padx=20)
+
         
         self.register_prompt = ctk.CTkLabel(self.login_card, text="New to S.S.S.I.S?", 
                                            font=("Segoe UI", 12), text_color="#6b7280")

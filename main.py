@@ -3,6 +3,7 @@ import customtkinter as ctk
 from PIL import Image
 from db_manager import DatabaseManager
 
+from setup_database import initialize_system_database
 from login import LoginView
 from register import RegisterView
 from admin_dashboard import AdminDashboard
@@ -42,7 +43,7 @@ class App(ctk.CTk):
         self.logo_label.pack(pady=(0, 25))
 
         self.app_subtitle = ctk.CTkLabel(center_content, text="Smart School Supply Inventory System", 
-                                         font=("Segoe UI", 16), text_color="#9fb7e6")
+                                         font=("Segoe UI", 22), text_color="#1053d8")
         self.app_subtitle.pack(pady=(0, 50))
     
         self.status_label = ctk.CTkLabel(center_content, text="Initializing system...", 
@@ -69,6 +70,8 @@ class App(ctk.CTk):
         self.status_label.configure(text="Connecting to database...")
         self.progress.set(0.1)
         self.update_idletasks()
+
+        initialize_system_database()
         
         try:
             self.db = DatabaseManager()
@@ -107,7 +110,6 @@ class App(ctk.CTk):
             
             self.after(100, self.load_views_sequentially, index + 1)
         else:
-            # Finishing up
             self.progress.set(1.0)
             self.status_label.configure(text="Ready!")
             self.update_idletasks()
